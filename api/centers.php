@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 
 $action = $_GET['action'] ?? '';
 
-if ($action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($action === 'add_new' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = $_POST['center_name'];
     $user = $_POST['username'];
     $pass = password_hash($_POST['password'], PASSWORD_BCRYPT);
@@ -21,7 +21,7 @@ if ($action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($action === 'modify' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = $_POST['id'];
     $name = $_POST['center_name'];
     $user = $_POST['username'];
@@ -42,7 +42,7 @@ if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($action === 'delete' && isset($_GET['id'])) {
+if ($action === 'remove' && isset($_GET['id'])) {
     $id = $_GET['id'];
     try {
         $stmt = $pdo->prepare("DELETE FROM centers WHERE id = ?");

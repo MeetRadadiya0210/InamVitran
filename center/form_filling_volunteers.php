@@ -63,7 +63,7 @@ $existing_mandals = $pdo->query("SELECT DISTINCT mandal_name FROM forms WHERE ma
                             <td>
                                 <div style="display: flex; gap: 8px;">
                                     <button class="btn" style="background: #e2e8f0; padding: 6px 12px; font-size: 0.8rem;" onclick='editVol(<?php echo json_encode($vol); ?>)'>Edit</button>
-                                    <a href="../api/volunteers.php?action=delete&id=<?php echo $vol['id']; ?>&dept=1" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" onclick="return confirm('Delete this volunteer?')">Delete</a>
+                                    <a href="../api/volunteers.php?action=remove&id=<?php echo $vol['id']; ?>&dept=1" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" onclick="return confirm('Delete this volunteer?')">Delete</a>
                                 </div>
                             </td>
                         </tr>
@@ -171,14 +171,14 @@ $existing_mandals = $pdo->query("SELECT DISTINCT mandal_name FROM forms WHERE ma
 
         document.getElementById('addVolForm').onsubmit = async (e) => {
             e.preventDefault();
-            const res = await fetch('../api/volunteers.php?action=create', { method: 'POST', body: new FormData(e.target) });
+            const res = await fetch('../api/volunteers.php?action=add_new', { method: 'POST', body: new FormData(e.target) });
             const data = await res.json();
             if (data.success) location.reload(); else alert(data.message);
         };
 
         document.getElementById('editVolForm').onsubmit = async (e) => {
             e.preventDefault();
-            const res = await fetch('../api/volunteers.php?action=update', { method: 'POST', body: new FormData(e.target) });
+            const res = await fetch('../api/volunteers.php?action=modify', { method: 'POST', body: new FormData(e.target) });
             const data = await res.json();
             if (data.success) location.reload(); else alert(data.message);
         };

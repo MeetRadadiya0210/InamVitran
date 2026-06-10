@@ -51,7 +51,7 @@ $centers = $pdo->query("SELECT * FROM centers ORDER BY center_name ASC")->fetchA
                             <td>
                                 <div style="display: flex; gap: 8px;">
                                     <button class="btn" style="background: #e2e8f0; padding: 6px 12px; font-size: 0.8rem;" onclick='editCenter(<?php echo json_encode($c); ?>)'>Edit</button>
-                                    <a href="../api/centers.php?action=delete&id=<?php echo $c['id']; ?>" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" onclick="return confirm('Delete this center and all its data?')">Delete</a>
+                                    <a href="../api/centers.php?action=remove&id=<?php echo $c['id']; ?>" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" onclick="return confirm('Delete this center and all its data?')">Delete</a>
                                 </div>
                             </td>
                         </tr>
@@ -126,14 +126,14 @@ $centers = $pdo->query("SELECT * FROM centers ORDER BY center_name ASC")->fetchA
 
         document.getElementById('addCenterForm').onsubmit = async (e) => {
             e.preventDefault();
-            const res = await fetch('../api/centers.php?action=create', { method: 'POST', body: new FormData(e.target) });
+            const res = await fetch('../api/centers.php?action=add_new', { method: 'POST', body: new FormData(e.target) });
             const data = await res.json();
             if (data.success) location.reload(); else alert(data.message);
         };
 
         document.getElementById('editCenterForm').onsubmit = async (e) => {
             e.preventDefault();
-            const res = await fetch('../api/centers.php?action=update', { method: 'POST', body: new FormData(e.target) });
+            const res = await fetch('../api/centers.php?action=modify', { method: 'POST', body: new FormData(e.target) });
             const data = await res.json();
             if (data.success) location.reload(); else alert(data.message);
         };

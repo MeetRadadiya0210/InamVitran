@@ -17,7 +17,7 @@ header('Content-Type: application/json');
 
 $action = clean($_GET['action'] ?? '');
 
-if ($action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($action === 'add_new' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $center_id = intval_safe($_POST['center_id'] ?? ($_SESSION['role'] == 'center' ? $_SESSION['user_id'] : 0));
     if (!$center_id) die(json_encode(['success' => false, 'message' => 'Center ID required']));
 
@@ -45,7 +45,7 @@ if ($action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($action === 'modify' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id          = intval_safe($_POST['id'] ?? 0);
     $name        = clean($_POST['full_name'] ?? '');
     $user        = clean($_POST['username'] ?? '');
@@ -75,7 +75,7 @@ if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if ($action === 'delete' && isset($_GET['id'])) {
+if ($action === 'remove' && isset($_GET['id'])) {
     $id   = intval_safe($_GET['id'] ?? 0);
     $from = clean($_GET['from'] ?? 'center');
     $dept = intval_safe($_GET['dept'] ?? 1);
