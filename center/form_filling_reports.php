@@ -586,7 +586,7 @@ $records = $stmt->fetchAll();
 
                 <!-- BALAK NAME -->
                 <div style="position:absolute; top:34.8%; left: 41%; width:40%; height:7%; display:flex; align-items:center; overflow:hidden;">
-                    <span id="modalName" style="font: size 2.5em;cqw; font-weight:600; color:#1a237e; font-family:sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; display:block;"></span>
+                    <span id="modalName" style="font-size: 2.5cqw; font-weight:600; color:#1a237e; font-family:sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; display:block;"></span>
                 </div>
 
                 <!-- STD -->
@@ -663,8 +663,10 @@ $records = $stmt->fetchAll();
         }
 
         async function downloadGiftCard() {
-            const cardEl = document.getElementById('printableCard');
             const name = document.getElementById('modalName').innerText || 'Gift_Card';
+            const std = document.getElementById('modalStd').innerText || '';
+            const token = document.getElementById('modalToken').innerText || '';
+            const mandal = document.getElementById('modalMandal').innerText || '';
             
             // Add a temporary loading indication
             const btn = document.querySelector('.fa-download').parentNode;
@@ -672,8 +674,34 @@ $records = $stmt->fetchAll();
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
             btn.disabled = true;
 
+            // Create off-screen container for perfect pixel rendering
+            const container = document.createElement('div');
+            container.style.position = 'absolute';
+            container.style.left = '-9999px';
+            container.style.top = '-9999px';
+            
+            container.innerHTML = `
+                <div id="tempGiftCard" style="width: 1320px; height: 880px; background-image: url('../assets/Gift.webp'); background-size: 100% 100%; position: relative;">
+                    <div style="position:absolute; top:34.8%; left: 41%; width:50%; height:7%; display:flex; align-items:center;">
+                        <span style="font-size: 34px; font-weight:700; color:#1a237e; font-family:sans-serif;">${name}</span>
+                    </div>
+                    <div style="position:absolute; top:44%; left:41%; width:20%; height:7%; display:flex; align-items:center;">
+                        <span style="font-size:34px; font-weight:700; color:#1a237e; font-family:sans-serif;">${std}</span>
+                    </div>
+                    <div style="position:absolute; top:52%; left:41%; width:20%; height:7%; display:flex; align-items:center;">
+                        <span style="font-size:34px; font-weight:700; color:#c21a1a; font-family:sans-serif; letter-spacing: 2px;">${token}</span>
+                    </div>
+                    <div style="position:absolute; top:60.8%; left:41%; width:50%; height:7%; display:flex; align-items:center;">
+                        <span style="font-size:34px; font-weight:700; color:#1a237e; font-family:sans-serif;">${mandal}</span>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(container);
+
             try {
-                const canvas = await html2canvas(cardEl, { scale: 2, useCORS: true, backgroundColor: null });
+                const cardEl = document.getElementById('tempGiftCard');
+                // scale 1 is enough for 1320px resolution, makes it faster and fixes memory limits
+                const canvas = await html2canvas(cardEl, { scale: 1, useCORS: true, backgroundColor: null });
                 const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
                 
                 const link = document.createElement('a');
@@ -686,6 +714,7 @@ $records = $stmt->fetchAll();
                 console.error("Error generating JPG:", err);
                 alert("Failed to generate JPG. Please try again.");
             } finally {
+                document.body.removeChild(container);
                 btn.innerHTML = originalBtnText;
                 btn.disabled = false;
             }
