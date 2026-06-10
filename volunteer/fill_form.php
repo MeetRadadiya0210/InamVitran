@@ -141,7 +141,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             .main-form-table tr { display: flex; flex-direction: column; border: 1.5px solid #000; margin-bottom: 10px; }
             .field-num { width: 100% !important; text-align: left; padding: 5px 15px !important; }
             .gender-box { width: 100%; justify-content: space-around; }
-            [style*="justify-content: space-between"] { flex-direction: column; gap: 20px; align-items: flex-start !important; }
+            .form-title-row { flex-direction: column; gap: 20px; align-items: flex-start !important; }
+            .office-use { width: 100%; }
+            .member-id-table, .member-id-table tbody, .member-id-table tr, .member-id-table td { display: block; width: 100% !important; }
+            .member-id-table td { border-bottom: 1px solid #000; }
         }
 
         @media (max-width: 576px) {
@@ -168,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" class="form-outer">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px;">
+                <div class="form-title-row" style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px;">
                     <div style="flex: 1;">
                         <h2 style="margin: 0; font-weight: 800; font-size: 1.4rem;">Swaminarayan Mandir Vasna Sanstha (SMVS)</h2>
                         <p style="font-weight: 600; margin: 5px 0; font-size: 1.2rem;"><?php echo h($display_center_name); ?></p>
@@ -297,7 +300,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- SMVS Member ID Box -->
                 <div style="margin-top: 25px; border: 1.5px solid #000; padding: 0;">
-                    <table style="width: 100%; border-collapse: collapse;">
+                    <table class="member-id-table" style="width: 100%; border-collapse: collapse;">
                         <tr>
                             <td style="border: 1px solid #000; padding: 12px; background: #f8fafc; font-weight: 700; width: 40%; font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase;">Child SMVS Member ID</td>
                             <td style="border: 1px solid #000; padding: 10px;"><input type="text" name="child_member_id" style="border: none; border-bottom: 1px dashed #94a3b8; width: 100%;"></td>

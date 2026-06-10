@@ -618,10 +618,10 @@ header h1 {
 
     .mobile-header {
         display: block !important;
-        position: absolute !important;
+        position: fixed !important;
         top: 25px;
         left: 20px;
-        z-index: 3000;
+        z-index: 4500;
         background: none !important;
         border: none !important;
     }
@@ -667,6 +667,11 @@ header h1 {
         width: calc(100% + 3rem) !important;
         border-left: none;
         border-right: none;
+    }
+
+    .data-table th, .data-table td {
+        padding: 0.75rem 0.6rem !important;
+        font-size: 0.85rem !important;
     }
 
     .stats-grid {

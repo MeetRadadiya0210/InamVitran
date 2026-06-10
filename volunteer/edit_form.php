@@ -115,6 +115,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         input:focus { outline: none; border-bottom: 2px solid #000; }
         .gender-box { display: inline-flex; border: 1.5px solid #000; padding: 5px 15px; gap: 20px; border-radius: 4px; }
         .gender-label { font-weight: 700; font-family: 'Outfit', sans-serif; text-transform: uppercase; font-size: 0.8rem; color: #64748b; margin-right: 10px; }
+
+        @media print {
+            body { background: white; }
+            .sidebar, header, .no-print { display: none !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; }
+            .form-outer { border: 2px solid #000 !important; box-shadow: none !important; margin: 0; padding: 30px; width: 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .form-outer { padding: 20px 15px; border: none; }
+            .form-header h2 { font-size: 1.2rem; }
+            .sabha-selection { flex-direction: column; gap: 10px; }
+            .mandal-input input { width: 100%; }
+            .main-form-table, .main-form-table td { display: block; width: 100% !important; border: none; }
+            .main-form-table tr { display: flex; flex-direction: column; border: 1.5px solid #000; margin-bottom: 10px; }
+            .field-num { width: 100% !important; text-align: left; padding: 5px 15px !important; }
+            .gender-box { width: 100%; justify-content: space-around; }
+            .form-title-row { flex-direction: column; gap: 20px; align-items: flex-start !important; }
+            .office-use { width: 100%; }
+            .member-id-table, .member-id-table tbody, .member-id-table tr, .member-id-table td { display: block; width: 100% !important; }
+            .member-id-table td { border-bottom: 1px solid #000; }
+        }
+
+        @media (max-width: 576px) {
+            .main-form-table td div[style*="display: flex"] {
+                flex-direction: column !important;
+                gap: 12px !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -132,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" class="form-outer">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px;">
+                <div class="form-title-row" style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px;">
                     <div style="flex: 1;">
                         <h2>Swaminarayan Mandir Vasna Sanstha (SMVS)</h2>
                         <p><?php echo h($display_center_name); ?></p>
@@ -243,8 +272,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </tr>
                 </table>
 
-                <div style="margin-top: 25px; border: 1.5px solid #000;">
-                    <table style="width: 100%; border-collapse: collapse;">
+                <div style="margin-top: 25px; border: 1.5px solid #000; padding: 0;">
+                    <table class="member-id-table" style="width: 100%; border-collapse: collapse;">
                         <tr>
                             <td style="border: 1px solid #000; padding: 12px; background: #f8fafc; font-weight: 700; width: 40%;">Child SMVS Member ID</td>
                             <td style="border: 1px solid #000; padding: 10px;"><input type="text" name="child_member_id" value="<?php echo h($form['child_member_id']); ?>"></td>
