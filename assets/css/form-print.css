@@ -1,0 +1,99 @@
+@media print {
+    body { background: white; margin: 0; padding: 0; }
+    .sidebar, header, .btn, .no-print { display: none !important; }
+    .main-content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    .form-container { 
+        box-shadow: none !important; 
+        border: 2px solid black !important; 
+        width: 210mm;
+        min-height: 297mm;
+        padding: 15mm;
+        margin: 0 auto;
+    }
+    .form-header h1 { color: black !important; }
+}
+
+.form-container {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    max-width: 900px;
+    margin: 0 auto;
+    border: 1px solid #000;
+}
+
+.form-header {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+.form-section {
+    border: 1px solid #000;
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    background: #000;
+    color: #fff;
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.form-row {
+    display: flex;
+    border-top: 1px solid #000;
+}
+
+.form-row:first-of-type { border-top: none; }
+
+.form-col {
+    padding: 0.75rem;
+    border-right: 1px solid #000;
+    flex: 1;
+}
+
+.form-col:last-child { border-right: none; }
+
+.field-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+    color: #333;
+}
+
+.field-value {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+input[type="text"], input[type="date"], input[type="email"], select, textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1px dashed #ccc;
+    padding: 0.25rem 0;
+    font-family: inherit;
+    font-size: 1rem;
+    background: transparent;
+}
+
+input:focus { outline: none; border-bottom-color: #000; }
+
+.checkbox-group, .radio-group {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.checkbox-item, .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}

@@ -1,0 +1,114 @@
+# ═══════════════════════════════════════════════════════
+#  Inam-Vitran — Production .htaccess
+#  Performance + Security + Protection
+# ═══════════════════════════════════════════════════════
+
+# ── Engine ──────────────────────────────────────────────
+Options -Indexes
+Options -MultiViews
+ServerSignature Off
+
+RewriteEngine On
+
+# ── HTTPS Redirect ──────────────────────────────────────
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^localhost$ [NC]
+RewriteCond %{HTTP_HOST} !^127\.0\.0\.1$ [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ── Block direct access to sensitive directories ────────
+RewriteRule ^config/.*$   - [F,L]
+RewriteRule ^includes/.*$ - [F,L]
+RewriteRule ^scratch/.*$  - [F,L]
+
+# ── Block access to sensitive file types ────────────────
+<FilesMatch "\.(sql|log|env|bak|sh|git|md|editorconfig)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ── Block access to hidden files (.htpasswd, .git, etc.) ─
+<FilesMatch "^\.">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ── Security Headers ────────────────────────────────────
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # Prevent MIME sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    # XSS Protection
+    Header always set X-XSS-Protection "1; mode=block"
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Remove server info
+    Header unset Server
+    Header unset X-Powered-By
+    # Prevent caching of sensitive pages
+    <FilesMatch "\.(php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+    </FilesMatch>
+</IfModule>
+
+# ── Gzip Compression (reduces bandwidth ~70%) ───────────
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE text/javascript text/xml
+    AddOutputFilterByType DEFLATE application/x-javascript
+</IfModule>
+
+# ── Browser Caching for static assets ───────────────────
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp        "access plus 30 days"
+    ExpiresByType image/jpeg        "access plus 30 days"
+    ExpiresByType image/png         "access plus 30 days"
+    ExpiresByType image/gif         "access plus 30 days"
+    ExpiresByType image/svg+xml     "access plus 30 days"
+    ExpiresByType text/css          "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType application/x-javascript "access plus 7 days"
+</IfModule>
+
+# ── Limit request size (prevent large payload attacks) ──
+<IfModule mod_php.c>
+    php_value upload_max_filesize  5M
+    php_value post_max_size        6M
+    php_value max_execution_time   60
+    php_value max_input_time       60
+    php_value memory_limit         128M
+    php_value session.cookie_httponly 1
+    php_value session.use_strict_mode 1
+    php_value session.cookie_samesite Strict
+    php_flag  expose_php           Off
+</IfModule>
+
+# ── Block common attack patterns in URLs ────────────────
+<IfModule mod_rewrite.c>
+    # Block SQL injection attempts in URL
+    RewriteCond %{QUERY_STRING} (union|select|insert|drop|delete|update|cast|exec|declare|benchmark|sleep) [NC]
+    RewriteRule .* - [F,L]
+
+    # Block XSS attempts in URL
+    RewriteCond %{QUERY_STRING} (<script|javascript:|vbscript:|onload=|onerror=) [NC]
+    RewriteRule .* - [F,L]
+
+    # Block path traversal
+    RewriteCond %{REQUEST_URI} (\.\./|\.\.\\) [NC]
+    RewriteRule .* - [F,L]
+
+    # Block common exploit scanners
+    RewriteCond %{HTTP_USER_AGENT} (nikto|sqlmap|nmap|masscan|zgrab|dirbuster|gobuster|wfuzz|hydra) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# ── Prevent script execution in uploads (if any) ────────
+<IfModule mod_php.c>
+    <Directory "uploads">
+        php_flag engine off
+    </Directory>
+</IfModule>
