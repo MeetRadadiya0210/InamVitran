@@ -317,11 +317,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <td style="border: 1px solid #000; padding: 12px; background: #f8fafc; font-weight: 700; font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase;">Contact Area (Sapark Area)</td>
                             <td style="border: 1px solid #000; padding: 10px;"><input type="text" name="contact_area" style="border: none; border-bottom: 1px dashed #94a3b8; width: 100%;"></td>
                         </tr>
-                        <tr>
-                            <td style="border: 1px solid #000; padding: 12px; background: #f8fafc; font-weight: 700; font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase;">Special Remarks / Note</td>
-                            <td style="border: 1px solid #000; padding: 10px;"><textarea name="remarks" rows="2" style="border: none; border-bottom: 1px dashed #94a3b8; width: 100%; font-family: 'Inter', sans-serif; resize: vertical; outline: none;" placeholder="Write any additional info or notes here..."></textarea></td>
-                        </tr>
                     </table>
+                </div>
+
+                <!-- Special Remarks / Notes Section -->
+                <div style="margin-top: 25px; border: 2px dashed #f59e0b; background: #fffbeb; padding: 20px; border-radius: 8px;">
+                    <div style="font-weight: 800; font-family: 'Outfit', sans-serif; font-size: 1.1rem; color: #d97706; margin-bottom: 10px; text-transform: uppercase;">
+                        <i class="fas fa-comment-dots" style="margin-right: 8px;"></i> Special Remarks / Note (Optional)
+                    </div>
+                    <textarea name="remarks" rows="3" style="width: 100%; border: 1px solid #fcd34d; padding: 12px; font-family: 'Inter', sans-serif; font-size: 1rem; border-radius: 6px; resize: vertical; outline: none; background: #fff; box-sizing: border-box;" placeholder="Write any additional information, notes, or special circumstances here..."></textarea>
                 </div>
 
                 <div style="text-align: center; margin-top: 40px;" class="no-print">
