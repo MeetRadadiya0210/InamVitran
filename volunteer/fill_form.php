@@ -317,6 +317,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <td style="border: 1px solid #000; padding: 12px; background: #f8fafc; font-weight: 700; font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase;">Contact Area (Sapark Area)</td>
                             <td style="border: 1px solid #000; padding: 10px;"><input type="text" name="contact_area" style="border: none; border-bottom: 1px dashed #94a3b8; width: 100%;"></td>
                         </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 12px; background: #f8fafc; font-weight: 700; font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase;">Special Remarks / Note</td>
+                            <td style="border: 1px solid #000; padding: 10px;"><textarea name="remarks" rows="2" style="border: none; border-bottom: 1px dashed #94a3b8; width: 100%; font-family: 'Inter', sans-serif; resize: vertical; outline: none;" placeholder="Write any additional info or notes here..."></textarea></td>
+                        </tr>
                     </table>
                 </div>
 
