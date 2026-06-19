@@ -6,9 +6,10 @@ checkAuth(['center']);
 
 $center_id = $_SESSION['center_id'] ?? $_SESSION['user_id'];
 
-// Check toggle state for "Create Card" buttons
-$settingQuery = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'attendance_card_toggle'");
-$attendanceToggle = $settingQuery->fetchColumn() == '1';
+// Get settings for attendance card download
+$settingQuery = $pdo->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'attendance_card_toggle'");
+$settingQuery->execute();
+$attendanceToggle = (bool)$settingQuery->fetchColumn();
 ?>
 
 <!DOCTYPE html>
@@ -17,6 +18,11 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Global Attendance | Center Panel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/global-attendance.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -52,14 +58,15 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
                     <table class="excel-table" id="attendanceTable">
                         <thead>
                             <tr>
+                                <th>Mandal Name</th>
+                                <th>Volunteer Name</th>
                                 <th>Balak Name</th>
                                 <th>Mother Name</th>
                                 <th>Father Name</th>
                                 <th>Balak ID</th>
                                 <th>Mother ID</th>
                                 <th>Father ID</th>
-                                <th>Mandal Name</th>
-                                <th>Quick Save</th>
+                                <th>Status</th>
                                 <th class="center-col">Action</th>
                             </tr>
                         </thead>
@@ -74,6 +81,9 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
                     <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 10px;"></i>
                     <p>Loading records...</p>
                 </div>
+                
+                <!-- Pagination Controls -->
+                <div id="paginationContainer" style="text-align: center; margin-top: 1.5rem;"></div>
             </div>
         </div>
     </div>
@@ -157,7 +167,7 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
                 <button class="modal-close" onclick="closePreviewModal()"><i class="fas fa-times"></i></button>
             </div>
             <div class="modal-body" style="text-align: center; background: #f8fafc; overflow: auto; max-height: 80vh;">
-                <div id="cardPreviewContainer" style="display: block; width: 100%; border-radius: 8px; overflow: hidden;">
+                <div id="cardPreviewContainer" style="display: inline-block; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; transform: scale(0.9); transform-origin: top center;">
                     <!-- Generated Canvas will be appended here -->
                 </div>
                 <div style="margin-top: 20px; text-align: center;">
@@ -173,8 +183,9 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
     <script>
         const CARD_GENERATION_ENABLED = <?php echo $attendanceToggle ? 'true' : 'false'; ?>;
     </script>
-    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-    <!-- Use same JS as admin -->
-    <script src="../assets/js/global-attendance.js"></script>
+    <script defer src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script>const CENTER_ID = <?php echo $center_id; ?>;</script>
+    <script defer src="../assets/js/global-attendance.js"></script>
 </body>
 </html>
+

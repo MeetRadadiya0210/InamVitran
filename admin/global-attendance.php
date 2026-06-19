@@ -5,8 +5,9 @@ require_once '../includes/functions.php';
 checkAuth(['admin']);
 
 // Check toggle state for "Create Card" buttons
-$settingQuery = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'attendance_card_toggle'");
-$attendanceToggle = $settingQuery->fetchColumn() == '1';
+$settingQuery = $pdo->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'attendance_card_toggle'");
+$settingQuery->execute();
+$attendanceToggle = (bool)$settingQuery->fetchColumn();
 ?>
 
 <!DOCTYPE html>
@@ -15,9 +16,14 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Global Attendance | Admin Panel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/global-attendance.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
 </head>
 <body>
     <div class="dashboard-container">
@@ -72,6 +78,9 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
                     <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 10px;"></i>
                     <p>Loading records...</p>
                 </div>
+                
+                <!-- Pagination Controls -->
+                <div id="paginationContainer" style="text-align: center; margin-top: 1.5rem;"></div>
             </div>
         </div>
     </div>
@@ -171,8 +180,7 @@ $attendanceToggle = $settingQuery->fetchColumn() == '1';
     <script>
         const CARD_GENERATION_ENABLED = <?php echo $attendanceToggle ? 'true' : 'false'; ?>;
     </script>
-    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-
-    <script src="../assets/js/global-attendance.js"></script>
+    <script defer src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script defer src="../assets/js/global-attendance.js"></script>
 </body>
 </html>

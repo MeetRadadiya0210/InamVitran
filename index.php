@@ -1,3 +1,5 @@
+
+
 <?php
 session_start();
 require_once 'config/db.php';
@@ -5,33 +7,37 @@ require_once 'includes/functions.php';
 
 // Auto-initialize system and all tables
 try {
-    // Create all tables if they don't exist
-    $pdo->exec("CREATE TABLE IF NOT EXISTS departments (id INT AUTO_INCREMENT PRIMARY KEY, dept_name VARCHAR(50) NOT NULL)");
-    $pdo->exec("INSERT IGNORE INTO departments (id, dept_name) VALUES (1, 'Form Filling'), (2, 'Distributed')");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS admins (id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, full_name VARCHAR(100), email VARCHAR(100), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS centers (id INT AUTO_INCREMENT PRIMARY KEY, center_name VARCHAR(100) NOT NULL, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, location VARCHAR(255), contact_no VARCHAR(20), status ENUM('active', 'inactive') DEFAULT 'active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS volunteers (id INT AUTO_INCREMENT PRIMARY KEY, center_id INT NOT NULL, dept_id INT NOT NULL, full_name VARCHAR(100) NOT NULL, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, phone VARCHAR(20), status ENUM('active', 'inactive') DEFAULT 'active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS forms (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, applicant_name VARCHAR(100) NOT NULL, father_name VARCHAR(100), mother_name VARCHAR(100), dob DATE, gender VARCHAR(20), mobile VARCHAR(20), address TEXT, mandal_name VARCHAR(100), sabha_type VARCHAR(50), standard VARCHAR(20), school_name VARCHAR(100), percentage VARCHAR(10), grade VARCHAR(10), rank VARCHAR(50), mother_dob DATE, father_dob DATE, child_member_id VARCHAR(50), father_member_id VARCHAR(50), mother_member_id VARCHAR(50), contact_area VARCHAR(100), remarks TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS distribution_records (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, receiver_name VARCHAR(100) NOT NULL, receiver_mobile VARCHAR(20), item_name VARCHAR(100), quantity INT, distribution_date DATE, remarks TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS activity_logs (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, user_role ENUM('admin', 'center', 'volunteer'), activity TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-    
-    $pdo->exec("CREATE TABLE IF NOT EXISTS system_settings (id INT AUTO_INCREMENT PRIMARY KEY, setting_key VARCHAR(50) UNIQUE NOT NULL, setting_value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)");
-    $pdo->exec("INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES ('org_name', 'Swaminarayan Mandir Vasna Sanstha (SMVS)'), ('system_title', 'Inam-Vitran'), ('contact_email', 'support@inamvitran.com'), ('attendance_card_toggle', '0')");
+    require_once 'config/db.php';
+    if (isset($isLocal) && $isLocal && !file_exists(__DIR__ . '/config/.installed_index')) {
+        // Create all tables if they don't exist
+        $pdo->exec("CREATE TABLE IF NOT EXISTS departments (id INT AUTO_INCREMENT PRIMARY KEY, dept_name VARCHAR(50) NOT NULL)");
+        $pdo->exec("INSERT IGNORE INTO departments (id, dept_name) VALUES (1, 'Form Filling'), (2, 'Distributed')");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS admins (id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, full_name VARCHAR(100), email VARCHAR(100), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS centers (id INT AUTO_INCREMENT PRIMARY KEY, center_name VARCHAR(100) NOT NULL, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, location VARCHAR(255), contact_no VARCHAR(20), status ENUM('active', 'inactive') DEFAULT 'active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS volunteers (id INT AUTO_INCREMENT PRIMARY KEY, center_id INT NOT NULL, dept_id INT NOT NULL, full_name VARCHAR(100) NOT NULL, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, phone VARCHAR(20), status ENUM('active', 'inactive') DEFAULT 'active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS forms (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, applicant_name VARCHAR(100) NOT NULL, father_name VARCHAR(100), mother_name VARCHAR(100), dob DATE, gender VARCHAR(20), mobile VARCHAR(20), address TEXT, mandal_name VARCHAR(100), sabha_type VARCHAR(50), standard VARCHAR(20), school_name VARCHAR(100), percentage VARCHAR(10), grade VARCHAR(10), rank VARCHAR(50), mother_dob DATE, father_dob DATE, child_member_id VARCHAR(50), father_member_id VARCHAR(50), mother_member_id VARCHAR(50), contact_area VARCHAR(100), remarks TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS distribution_records (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, receiver_name VARCHAR(100) NOT NULL, receiver_mobile VARCHAR(20), item_name VARCHAR(100), quantity INT, distribution_date DATE, remarks TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS activity_logs (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, user_role ENUM('admin', 'center', 'volunteer'), activity TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        
+        $pdo->exec("CREATE TABLE IF NOT EXISTS system_settings (id INT AUTO_INCREMENT PRIMARY KEY, setting_key VARCHAR(50) UNIQUE NOT NULL, setting_value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)");
+        $pdo->exec("INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES ('org_name', 'Swaminarayan Mandir Vasna Sanstha (SMVS)'), ('system_title', 'Inam-Vitran'), ('contact_email', 'support@inamvitran.com'), ('attendance_card_toggle', '0')");
 
-    // Ensure default admin exists — only INSERT if not present, never overwrite password
-    $checkAdmin = $pdo->prepare("SELECT id FROM admins WHERE username = 'admin'");
-    $checkAdmin->execute();
-    $adminUser = $checkAdmin->fetch();
+        // Ensure default admin exists — only INSERT if not present, never overwrite password
+        $checkAdmin = $pdo->prepare("SELECT id FROM admins WHERE username = 'admin'");
+        $checkAdmin->execute();
+        $adminUser = $checkAdmin->fetch();
 
-    if (!$adminUser) {
-        $pass = password_hash('admin123', PASSWORD_BCRYPT);
-        $pdo->prepare("INSERT INTO admins (username, password, full_name) VALUES ('admin', ?, 'Administrator')")->execute([$pass]);
+        if (!$adminUser) {
+            $pass = password_hash('admin123', PASSWORD_BCRYPT);
+            $pdo->prepare("INSERT INTO admins (username, password, full_name) VALUES ('admin', ?, 'Administrator')")->execute([$pass]);
+        }
+        file_put_contents(__DIR__ . '/config/.installed_index', time());
     }
 } catch (Exception $e) {
     // Silently continue
@@ -462,14 +468,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-group">
                 <label>Select Your Role</label>
                 <div class="role-selector" id="roleSelector">
-                    <label class="role-option active" data-role="admin">
-                        <input type="radio" name="role" value="admin" checked> Admin
+                    <label class="role-option" data-role="admin">
+                        <input type="radio" name="role" value="admin"> Admin
                     </label>
                     <label class="role-option" data-role="center">
                         <input type="radio" name="role" value="center"> Center
                     </label>
-                    <label class="role-option" data-role="volunteer">
-                        <input type="radio" name="role" value="volunteer"> Volunteer
+                    <label class="role-option active" data-role="volunteer">
+                        <input type="radio" name="role" value="volunteer" checked> Volunteer
                     </label>
                 </div>
             </div>

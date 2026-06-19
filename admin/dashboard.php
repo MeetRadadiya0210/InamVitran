@@ -13,8 +13,9 @@ $pendingForms = $pdo->query("SELECT COUNT(*) FROM forms WHERE status = 'pending'
 $totalDistributions = $pdo->query("SELECT COUNT(*) FROM distribution_records WHERE is_archived = 0")->fetchColumn();
 
 // Get settings
-$settingQuery = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'attendance_card_toggle'");
-$attendanceToggle = $settingQuery->fetchColumn() == '1';
+$settingQuery = $pdo->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'attendance_card_toggle'");
+$settingQuery->execute();
+$attendanceToggle = $settingQuery->fetchColumn();
 
 // Recent Activity from all centers
 $recentForms = $pdo->query("SELECT f.*, c.center_name FROM forms f JOIN centers c ON f.center_id = c.id WHERE f.is_archived = 0 ORDER BY f.created_at DESC LIMIT 5")->fetchAll();
