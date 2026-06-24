@@ -8,6 +8,10 @@ require_once 'includes/functions.php';
 // Auto-initialize system and all tables
 try {
     require_once 'config/db.php';
+    // Apply missing columns if they don't exist yet
+    try { $pdo->exec("ALTER TABLE forms ADD COLUMN status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending'"); } catch(Exception $e) {}
+    try { $pdo->exec("ALTER TABLE activity_logs ADD COLUMN ip_address VARCHAR(45)"); } catch(Exception $e) {}
+    
     if (isset($isLocal) && $isLocal && !file_exists(__DIR__ . '/config/.installed_index')) {
         // Create all tables if they don't exist
         $pdo->exec("CREATE TABLE IF NOT EXISTS departments (id INT AUTO_INCREMENT PRIMARY KEY, dept_name VARCHAR(50) NOT NULL)");
@@ -19,11 +23,11 @@ try {
         
         $pdo->exec("CREATE TABLE IF NOT EXISTS volunteers (id INT AUTO_INCREMENT PRIMARY KEY, center_id INT NOT NULL, dept_id INT NOT NULL, full_name VARCHAR(100) NOT NULL, username VARCHAR(50) UNIQUE NOT NULL, password VARCHAR(255) NOT NULL, phone VARCHAR(20), status ENUM('active', 'inactive') DEFAULT 'active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         
-        $pdo->exec("CREATE TABLE IF NOT EXISTS forms (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, applicant_name VARCHAR(100) NOT NULL, father_name VARCHAR(100), mother_name VARCHAR(100), dob DATE, gender VARCHAR(20), mobile VARCHAR(20), address TEXT, mandal_name VARCHAR(100), sabha_type VARCHAR(50), standard VARCHAR(20), school_name VARCHAR(100), percentage VARCHAR(10), grade VARCHAR(10), rank VARCHAR(50), mother_dob DATE, father_dob DATE, child_member_id VARCHAR(50), father_member_id VARCHAR(50), mother_member_id VARCHAR(50), contact_area VARCHAR(100), remarks TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS forms (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, applicant_name VARCHAR(100) NOT NULL, father_name VARCHAR(100), mother_name VARCHAR(100), dob DATE, gender VARCHAR(20), mobile VARCHAR(20), address TEXT, mandal_name VARCHAR(100), sabha_type VARCHAR(50), standard VARCHAR(20), school_name VARCHAR(100), percentage VARCHAR(10), grade VARCHAR(10), rank VARCHAR(50), mother_dob DATE, father_dob DATE, child_member_id VARCHAR(50), father_member_id VARCHAR(50), mother_member_id VARCHAR(50), contact_area VARCHAR(100), remarks TEXT, status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         
         $pdo->exec("CREATE TABLE IF NOT EXISTS distribution_records (id INT AUTO_INCREMENT PRIMARY KEY, volunteer_id INT NOT NULL, center_id INT NOT NULL, receiver_name VARCHAR(100) NOT NULL, receiver_mobile VARCHAR(20), item_name VARCHAR(100), quantity INT, distribution_date DATE, remarks TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         
-        $pdo->exec("CREATE TABLE IF NOT EXISTS activity_logs (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, user_role ENUM('admin', 'center', 'volunteer'), activity TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS activity_logs (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, user_role ENUM('admin', 'center', 'volunteer'), activity TEXT NOT NULL, ip_address VARCHAR(45), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         
         $pdo->exec("CREATE TABLE IF NOT EXISTS system_settings (id INT AUTO_INCREMENT PRIMARY KEY, setting_key VARCHAR(50) UNIQUE NOT NULL, setting_value TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)");
         $pdo->exec("INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES ('org_name', 'Swaminarayan Mandir Vasna Sanstha (SMVS)'), ('system_title', 'Inam-Vitran'), ('contact_email', 'support@inamvitran.com'), ('attendance_card_toggle', '0')");
@@ -122,6 +126,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         :root {
             --primary: #f59e0b; /* Divine Golden Amber */
             --primary-hover: #d97706;
@@ -132,6 +140,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             --text-muted: #475569;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(rgba(9, 13, 22, 0.15), rgba(9, 13, 22, 0.15)), url('assets/bg.webp');
@@ -140,6 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background-attachment: fixed;
             height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             margin: 0;
@@ -149,24 +163,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             overflow: hidden;
         }
 
+        .org-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+            z-index: 10;
+            padding: 0 1rem;
+            background: linear-gradient(135deg, #f59e0b 0%, #fcd34d 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+        }
+
         /* Mobile Responsive adjustments */
         @media (max-width: 768px) {
             body {
                 background-image: linear-gradient(rgba(9, 13, 22, 0.2), rgba(9, 13, 22, 0.2)), url('assets/bg_mobile.webp');
-                height: auto;
-                min-height: 100vh;
-                overflow-y: auto;
-                padding: 2rem 1rem;
+                height: 100vh;
+                overflow: hidden;
+            }
+
+            .org-title {
+                font-size: 1.3rem;
+                margin-bottom: 0.8rem;
             }
 
             .login-container {
-                padding: 2.5rem 1.5rem !important;
-                border-radius: 2rem !important;
-                width: 95% !important;
+                padding: 1.5rem 1.5rem !important;
+                border-radius: 1.5rem !important;
+                width: 92% !important;
+                max-width: 360px;
             }
 
             .logo {
-                font-size: 2rem !important;
+                font-size: 1.8rem !important;
             }
         }
 
@@ -199,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             backdrop-filter: blur(25px);
             -webkit-backdrop-filter: blur(25px);
             border: 1px solid rgba(255, 255, 255, 0.6);
-            padding: 3.5rem 2.5rem;
+            padding: 2rem 2.5rem;
             border-radius: 2.5rem;
             box-shadow: 
                 0 10px 30px -10px rgba(9, 13, 22, 0.15),
@@ -236,7 +270,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .logo-section {
-            margin-bottom: 2.5rem;
+            margin-bottom: 1.5rem;
         }
 
         .logo {
@@ -281,13 +315,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
         }
 
-        .input-wrapper i {
+        .input-wrapper i.fa-lock, .input-wrapper i.fa-user {
             position: absolute;
             left: 1.25rem;
             color: var(--text-muted);
             font-size: 1.1rem;
             transition: all 0.3s;
             pointer-events: none;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 1.25rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-password:hover {
+            color: var(--accent);
         }
 
         input {
@@ -312,7 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             transform: translateY(-2px);
         }
 
-        input:focus + i {
+        input:focus + i.fa-user, input:focus + i.fa-lock {
             color: var(--accent);
             transform: scale(1.15);
         }
@@ -436,23 +483,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         @media (max-width: 480px) {
             .login-container {
-                width: 90%;
-                padding: 2.5rem 1.5rem;
+                width: 85% !important;
+                padding: 2.2rem 1.5rem !important;
             }
+            .logo-section { margin-bottom: 1.2rem; }
+            .logo { font-size: 1.8rem !important; margin-bottom: 0; }
+            .subtitle { font-size: 0.8rem; }
+            .org-title { font-size: 1.2rem; margin-bottom: 0.8rem; line-height: 1.2; }
             .role-selector {
-                flex-direction: column;
-                gap: 8px;
-                padding: 8px;
+                flex-direction: column !important;
+                gap: 5px;
+                padding: 6px;
+                margin-bottom: 1.2rem;
             }
             .role-option {
-                width: 100%;
-                padding: 1rem;
+                padding: 0.6rem 0.2rem;
+                font-size: 0.7rem;
+                letter-spacing: 0.5px;
             }
-            .logo { font-size: 2.2rem !important; }
+            .form-group {
+                margin-bottom: 1.2rem;
+            }
+            label {
+                font-size: 0.7rem;
+                margin-bottom: 0.4rem;
+            }
+            input {
+                padding: 0.9rem 1rem 0.9rem 2.8rem;
+                font-size: 0.9rem;
+            }
+            .input-wrapper i.fa-lock, .input-wrapper i.fa-user {
+                left: 1.1rem;
+                font-size: 0.95rem;
+            }
+            .toggle-password {
+                right: 1.1rem;
+                font-size: 0.95rem;
+            }
+            .btn-login {
+                padding: 1rem;
+                font-size: 1rem;
+                margin-top: 0.8rem;
+            }
+            .footer-text { font-size: 0.7rem !important; bottom: 12px !important; }
         }
     </style>
 </head>
 <body>
+    <h1 class="org-title">Swaminarayan Mandir Vasna Sanstha (SMVS)</h1>
     <div class="login-container">
         <div class="logo-section">
             <div class="logo">Inam-Vitran</div>
@@ -493,6 +571,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="input-wrapper">
                     <input type="password" id="password" name="password" placeholder="••••••••" required>
                     <i class="fas fa-lock"></i>
+                    <i class="far fa-eye toggle-password" id="togglePassword"></i>
                 </div>
             </div>
 
@@ -509,6 +588,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 option.querySelector('input').checked = true;
             }
         });
+
+        const togglePassword = document.getElementById('togglePassword');
+        const password = document.getElementById('password');
+
+        togglePassword.addEventListener('click', function () {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
     </script>
+    <div class="footer-text" style="position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; color: #334155; font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; text-shadow: 0 1px 2px rgba(255,255,255,0.8);">
+        &copy; <?php echo date('Y'); ?> SMVS InamVitran. All rights reserved.
+    </div>
 </body>
 </html>

@@ -116,6 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .gender-box { display: inline-flex; border: 1.5px solid #000; padding: 5px 15px; gap: 20px; border-radius: 4px; }
         .gender-label { font-weight: 700; font-family: 'Outfit', sans-serif; text-transform: uppercase; font-size: 0.8rem; color: #64748b; margin-right: 10px; }
 
+        .mandal-gender-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 20px; }
+        .gender-section { display: flex; align-items: center; }
+
         @media print {
             body { background: white; }
             .sidebar, header, .no-print { display: none !important; }
@@ -134,6 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             .gender-box { width: 100%; justify-content: space-around; }
             .form-title-row { flex-direction: column; gap: 20px; align-items: flex-start !important; }
             .office-use { width: 100%; }
+            .mandal-gender-row { flex-direction: column; align-items: flex-start; }
+            .mandal-gender-row > div { width: 100%; }
+            .gender-section { flex-direction: column; align-items: flex-start; gap: 10px; }
             .member-id-table, .member-id-table tbody, .member-id-table tr, .member-id-table td { display: block; width: 100% !important; }
             .member-id-table td { border-bottom: 1px solid #000; }
         }
@@ -187,12 +193,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endforeach; ?>
                 </div>
 
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                <div class="mandal-gender-row">
                     <div class="mandal-input">
                         <span>Mandal Name</span><br>
                         <input type="text" name="mandal_name" value="<?php echo h($form['mandal_name']); ?>">
                     </div>
-                    <div>
+                    <div class="gender-section">
                         <span class="gender-label">Gender Selection</span>
                         <div class="gender-box">
                             <label><input type="radio" name="gender" value="Male" <?php echo $form['gender'] == 'Male' ? 'checked' : ''; ?>> Male</label>

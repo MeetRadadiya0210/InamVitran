@@ -16,13 +16,7 @@ function checkAuth($allowedRoles) {
     }
 
     // ── Session Fixation Protection ──────────────────────
-    // Regenerate session ID periodically (every 30 min) to prevent fixation attacks
-    if (!isset($_SESSION['_last_regen'])) {
-        $_SESSION['_last_regen'] = time();
-    } elseif (time() - $_SESSION['_last_regen'] > 1800) {
-        session_regenerate_id(true);
-        $_SESSION['_last_regen'] = time();
-    }
+    // Initial generation handled during login. Periodic regeneration removed due to concurrent request logouts.
 
     // ── User-Agent Binding ───────────────────────────
     // Detect session hijacking: if UA changes mid-session, kill it. (IP binding removed to prevent dynamic IP logouts)

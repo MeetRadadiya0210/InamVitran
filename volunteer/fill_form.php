@@ -125,6 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .rules-section { font-size: 0.8rem; border: 1.5px solid #000; padding: 20px; line-height: 1.6; margin-top: 30px; background: #fff; }
         .rules-title { font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-family: 'Outfit', sans-serif; margin-bottom: 10px; border-bottom: 1px solid #000; display: inline-block; }
 
+        .mandal-gender-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 20px; }
+        .gender-section { display: flex; align-items: center; }
+
         @media print {
             body { background: white; }
             .sidebar, header, .no-print { display: none !important; }
@@ -143,6 +146,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             .gender-box { width: 100%; justify-content: space-around; }
             .form-title-row { flex-direction: column; gap: 20px; align-items: flex-start !important; }
             .office-use { width: 100%; }
+            .mandal-gender-row { flex-direction: column; align-items: flex-start; }
+            .mandal-gender-row > div { width: 100%; }
+            .gender-section { flex-direction: column; align-items: flex-start; gap: 10px; }
             .member-id-table, .member-id-table tbody, .member-id-table tr, .member-id-table td { display: block; width: 100% !important; }
             .member-id-table td { border-bottom: 1px solid #000; }
         }
@@ -198,12 +204,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label class="sabha-item"><input type="radio" name="sabha_type" value="Area/Gramya"> Area/Gramya</label>
                 </div>
 
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                <div class="mandal-gender-row">
                     <div class="mandal-input" style="margin-bottom: 0;">
                         <span>Mandal Name</span><br>
                         <input type="text" name="mandal_name" placeholder="Enter Mandal Name" value="<?php echo htmlspecialchars($assigned_mandal); ?>" required>
                     </div>
-                    <div style="display: flex; align-items: center;">
+                    <div class="gender-section">
                         <span class="gender-label">Gender Selection</span>
                         <div class="gender-box">
                             <label class="sabha-item"><input type="radio" name="gender" value="Male" required> Male</label>

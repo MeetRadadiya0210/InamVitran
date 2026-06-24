@@ -25,6 +25,9 @@
         <?php endif; ?>
         <li class="sidebar-logout"><a href="../logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
     </ul>
+    <div style="text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 1.5rem; letter-spacing: 0.5px; padding-bottom: 10px;">
+        &copy; <?php echo date('Y'); ?> SMVS InamVitran.<br>All rights reserved.
+    </div>
 </div>
 
 <script>

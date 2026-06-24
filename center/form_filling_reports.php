@@ -330,9 +330,12 @@ $records = $stmt->fetchAll();
                                                     <i class="fas fa-key"></i> Generate Token & QR
                                                 </button>
                                             <?php else: ?>
-                                                <button onclick="showToken('<?php echo (count(explode(' ', trim($details['applicant_name']))) >= 3) ? h($details['applicant_name']) : h($details['applicant_name'] . ' ' . ($details['father_name'] ?? '')); ?>', '<?php echo h($details['standard']); ?>', '<?php echo h($details['token_number']); ?>', '<?php echo h($details['mandal_name'] ?? ''); ?>')" class="btn" style="background: var(--primary); color: white; padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
-                                                    <i class="fas fa-image"></i> Gift Card JPG
-                                                </button>
+                                                  <button onclick="showToken('<?php echo (count(explode(' ', trim($details['applicant_name']))) >= 3) ? h($details['applicant_name']) : h($details['applicant_name'] . ' ' . ($details['father_name'] ?? '')); ?>', '<?php echo h($details['standard']); ?>', '<?php echo h($details['token_number']); ?>', '<?php echo h($details['mandal_name'] ?? ''); ?>')" class="btn" style="background: var(--primary); color: white; padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                                                      <i class="fas fa-image"></i> Gift Card
+                                                  </button>
+                                                  <button onclick="generateCard('<?php echo $details['id']; ?>', '<?php echo h($details['applicant_name']); ?>', '<?php echo h($details['mother_name'] ?? ''); ?>', '<?php echo h($details['father_name'] ?? ''); ?>', '<?php echo h($details['child_member_id'] ?? ''); ?>', '<?php echo h($details['mother_member_id'] ?? ''); ?>', '<?php echo h($details['father_member_id'] ?? ''); ?>', '<?php echo h($details['mandal_name']); ?>')" class="btn" style="background: #e0e7ff; color: #4338ca; padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-left: 10px;">
+                                                      <i class="fas fa-id-card"></i> ID Card
+                                                  </button>
                                             <?php endif; ?>
                                         </div>
                                     <?php endif; ?>
@@ -720,6 +723,28 @@ $records = $stmt->fetchAll();
             }
         }
     </script>
+
+    <!-- Card Preview Modal for Attendance -->
+    <div id="previewModal" class="modal-overlay" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-width: 650px; width: 90%; padding: 2rem; border: none; position: relative;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0;">Card Preview</h3>
+                <button class="modal-close" onclick="closePreviewModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; background: #f8fafc; overflow: auto; max-height: 80vh; padding: 20px; border-radius: 12px;">
+                <div id="cardPreviewContainer" style="display: block; width: 100%; border-radius: 8px; overflow: hidden;">
+                    <!-- Generated Canvas will be appended here -->
+                </div>
+                <div style="margin-top: 20px; text-align: center;">
+                    <a id="downloadCardLink" class="btn btn-primary" style="padding: 12px 30px; font-size: 1.1rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <i class="fas fa-download"></i> Download Card
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="../assets/js/global-attendance.js"></script>
 </body>
 </html>

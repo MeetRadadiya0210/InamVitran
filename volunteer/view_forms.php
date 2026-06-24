@@ -153,13 +153,13 @@ $allow_volunteer_card_download = $centerQuery->fetchColumn() == '1';
                                     </a>
                                 <?php else: ?>
                                     <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
-                                        <span style="color: var(--success); font-weight: 700; font-size: 0.8rem;"><i class="fas fa-lock"></i> Locked</span>
-                                        <button onclick="showToken('<?php echo (count(explode(' ', trim($f['applicant_name']))) >= 3) ? h($f['applicant_name']) : h($f['applicant_name'] . ' ' . ($f['father_name'] ?? '')); ?>', '<?php echo h($f['standard']); ?>', '<?php echo h($f['token_number']); ?>', '<?php echo h($f['mandal_name'] ?? ''); ?>')" class="action-btn" style="background: #eff6ff; color: #2563eb; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 6px;">
-                                            <i class="fas fa-image"></i> Gift Card JPG
-                                        </button>
+
                                         <?php if ($allow_volunteer_card_download): ?>
-                                        <button onclick="previewAttendanceCard('<?php echo h($f['applicant_name']); ?>', '<?php echo h($f['mother_name'] ?? ''); ?>', '<?php echo h($f['father_name'] ?? ''); ?>', '<?php echo h($f['child_member_id'] ?? ''); ?>', '<?php echo h($f['mother_member_id'] ?? ''); ?>', '<?php echo h($f['father_member_id'] ?? ''); ?>', '<?php echo h($f['mandal_name']); ?>')" class="action-btn" style="background: #e0e7ff; color: #4338ca; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 6px;">
-                                            <i class="fas fa-id-card"></i> Create Card
+                                        <button onclick="showToken('<?php echo (count(explode(' ', trim($f['applicant_name']))) >= 3) ? h($f['applicant_name']) : h($f['applicant_name'] . ' ' . ($f['father_name'] ?? '')); ?>', '<?php echo h($f['standard']); ?>', '<?php echo h($f['token_number']); ?>', '<?php echo h($f['mandal_name'] ?? ''); ?>')" class="action-btn" style="background: #eff6ff; color: #2563eb; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 6px;">
+                                            <i class="fas fa-image"></i> Gift Card
+                                        </button>
+                                        <button onclick="generateCard('<?php echo $f['id']; ?>', '<?php echo h($f['applicant_name']); ?>', '<?php echo h($f['mother_name'] ?? ''); ?>', '<?php echo h($f['father_name'] ?? ''); ?>', '<?php echo h($f['child_member_id'] ?? ''); ?>', '<?php echo h($f['mother_member_id'] ?? ''); ?>', '<?php echo h($f['father_member_id'] ?? ''); ?>', '<?php echo h($f['mandal_name']); ?>')" class="action-btn" style="background: #e0e7ff; color: #4338ca; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 6px;">
+                                            <i class="fas fa-id-card"></i> ID Card
                                         </button>
                                         <?php endif; ?>
                                     </div>
