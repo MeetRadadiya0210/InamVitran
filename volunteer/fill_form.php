@@ -345,7 +345,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.querySelector('form');
-        const storageKey = 'inam_vitran_form_draft';
+        const storageKey = 'inam_vitran_form_draft_<?php echo $_SESSION['user_id']; ?>';
 
         // 1. Restore saved form draft on page load
         const savedData = localStorage.getItem(storageKey);
@@ -353,6 +353,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 const data = JSON.parse(savedData);
                 Object.keys(data).forEach(key => {
+                    if (key === 'mandal_name') return;
                     const elements = form.elements[key];
                     if (elements) {
                         if (elements.length && elements[0].type === 'radio') {
@@ -384,7 +385,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             formData.forEach((value, key) => {
                 const element = form.elements[key];
-                if (element && element.type !== 'password') {
+                if (element && element.type !== 'password' && key !== 'mandal_name') {
                     data[key] = value;
                 }
             });
