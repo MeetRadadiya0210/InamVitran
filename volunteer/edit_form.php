@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $form_id,
             $_SESSION['user_id']
         ]);
-        header("Location: view_forms.php?msg=updated");
+        header("Location: view_forms.php?msg=edited");
         exit;
     } catch (PDOException $e) {
         $msg = 'Error: ' . $e->getMessage();

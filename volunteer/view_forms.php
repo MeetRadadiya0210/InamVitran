@@ -5,7 +5,7 @@ require_once '../includes/functions.php';
 checkAuth(['volunteer']);
 
 // Fetch forms submitted by this volunteer
-$stmt = $pdo->prepare("SELECT * FROM forms WHERE volunteer_id = ? ORDER BY created_at DESC");
+$stmt = $pdo->prepare("SELECT * FROM forms WHERE volunteer_id = ? AND is_archived = 0 ORDER BY created_at DESC");
 $stmt->execute([$_SESSION['user_id']]);
 $forms = $stmt->fetchAll();
 
@@ -100,7 +100,7 @@ $allow_volunteer_card_download = $centerQuery->fetchColumn() == '1';
                 <div class="msg-alert msg-success">
                     <?php 
                         if($_GET['msg'] == 'success') echo "Form submitted successfully!"; 
-                        if($_GET['msg'] == 'updated') echo "Form updated successfully!"; 
+                        if($_GET['msg'] == 'edited') echo "Form updated successfully!"; 
                     ?>
                 </div>
             <?php endif; ?>

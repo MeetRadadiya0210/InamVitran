@@ -80,7 +80,7 @@ foreach($students as $s) {
         <div class="main-content">
             <header>
                 <div>
-                    <h1>Ranked Student List</h1>
+                    <h1>Ranked Student List <span style="font-size: 1.4rem; color: var(--primary); font-weight: 600;">| <?php echo h($_SESSION['full_name']); ?></span></h1>
                     <p style="color: #64748b;">Overview of approved students grouped by <?php echo $groupBy === 'mandal' ? 'Mandal' : 'Standard'; ?> and ranked by performance.</p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 15px;">
