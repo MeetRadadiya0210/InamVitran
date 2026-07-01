@@ -45,7 +45,7 @@ $mandalStmt->execute([$center_id, $center_id]);
 $mandals = $mandalStmt->fetchAll(PDO::FETCH_COLUMN);
 
 // Fetch unique Standards for the dropdown filter
-$standardStmt = $pdo->prepare("SELECT DISTINCT standard FROM forms WHERE center_id = ? AND is_archived = 0 ORDER BY CAST(standard AS UNSIGNED) ASC");
+$standardStmt = $pdo->prepare("SELECT DISTINCT standard FROM forms WHERE center_id = ? AND is_archived = 0 ORDER BY (CASE WHEN standard = 'Balvatika' THEN 0 WHEN standard = 'Junior KG' THEN 1 WHEN standard = 'Senior KG' THEN 2 WHEN standard LIKE 'Std %' THEN 10 + CAST(SUBSTRING(standard, 5) AS UNSIGNED) WHEN standard LIKE 'Sem %' THEN 30 + CAST(SUBSTRING(standard, 5) AS UNSIGNED) ELSE 99 END) ASC");
 $standardStmt->execute([$center_id]);
 $standards = $standardStmt->fetchAll(PDO::FETCH_COLUMN);
 
