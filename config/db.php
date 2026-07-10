@@ -142,4 +142,3 @@ if (!isset($GLOBALS['_migrations_done'])) {
         file_put_contents(__DIR__ . '/.installed_db', time());
     }
 }
-?>

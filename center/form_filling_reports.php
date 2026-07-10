@@ -34,8 +34,8 @@ $pendingStmt = $pdo->prepare("SELECT COUNT(*) FROM forms WHERE center_id = ? AND
 $pendingStmt->execute([$center_id]);
 $total_pending = $pendingStmt->fetchColumn();
 
-// 4. Rejected Forms (includes currently rejected, and pending resubmissions)
-$rejectedStmt = $pdo->prepare("SELECT COUNT(*) FROM forms WHERE center_id = ? AND (status = 'rejected' OR (status = 'pending' AND resubmit_count > 0)) AND is_archived = 0");
+// 4. Rejected Forms
+$rejectedStmt = $pdo->prepare("SELECT COUNT(*) FROM forms WHERE center_id = ? AND status = 'rejected' AND is_archived = 0");
 $rejectedStmt->execute([$center_id]);
 $total_rejected = $rejectedStmt->fetchColumn();
 
@@ -68,7 +68,7 @@ if ($status_filter === 'approved') {
 } elseif ($status_filter === 'pending') {
     $query .= " AND f.status = 'pending'";
 } elseif ($status_filter === 'rejected') {
-    $query .= " AND (f.status = 'rejected' OR (f.status = 'pending' AND f.resubmit_count > 0))";
+    $query .= " AND f.status = 'rejected'";
 }
 
 // --- Pagination Logic ---
@@ -78,7 +78,7 @@ if (!empty($mandal_filter)) { $countQuery .= " AND f.mandal_name = ?"; $countPar
 if (!empty($standard_filter)) { $countQuery .= " AND f.standard = ?"; $countParams[] = $standard_filter; }
 if ($status_filter === 'approved') { $countQuery .= " AND f.status = 'approved'"; }
 elseif ($status_filter === 'pending') { $countQuery .= " AND f.status = 'pending'"; }
-elseif ($status_filter === 'rejected') { $countQuery .= " AND (f.status = 'rejected' OR (f.status = 'pending' AND f.resubmit_count > 0))"; }
+elseif ($status_filter === 'rejected') { $countQuery .= " AND f.status = 'rejected'"; }
 
 $countStmt = $pdo->prepare($countQuery);
 $countStmt->execute($countParams);
@@ -343,18 +343,12 @@ $records = $stmt->fetchAll();
                                     </span>
                                     <?php if ($details['status'] === 'approved'): ?>
                                         <div style="margin-top: 15px; text-align: center;">
-                                            <?php if (empty($details['token_number'])): ?>
-                                                <button onclick="generateToken(<?php echo $details['id']; ?>)" class="btn" style="padding: 10px 20px; font-weight: 600; background: var(--success); border: none; border-radius: 8px; cursor: pointer; color: white;">
-                                                    <i class="fas fa-key"></i> Generate Token & QR
-                                                </button>
-                                            <?php else: ?>
-                                                  <button onclick="showToken('<?php echo (count(explode(' ', trim($details['applicant_name']))) >= 3) ? h($details['applicant_name']) : h($details['applicant_name'] . ' ' . ($details['father_name'] ?? '')); ?>', '<?php echo h($details['standard']); ?>', '<?php echo h($details['token_number']); ?>', '<?php echo h($details['mandal_name'] ?? ''); ?>')" class="btn" style="background: var(--primary); color: white; padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                                                  <button onclick="showToken('<?php echo (count(explode(' ', trim($details['applicant_name']))) >= 3) ? h($details['applicant_name']) : h($details['applicant_name'] . ' ' . ($details['father_name'] ?? '')); ?>', '<?php echo h($details['standard']); ?>', '<?php echo h($details['token_number'] ?? ''); ?>', '<?php echo h($details['mandal_name'] ?? ''); ?>')" class="btn" style="background: var(--primary); color: white; padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
                                                       <i class="fas fa-image"></i> Gift Card
                                                   </button>
                                                   <button onclick="generateCard('<?php echo $details['id']; ?>', '<?php echo h($details['applicant_name']); ?>', '<?php echo h($details['mother_name'] ?? ''); ?>', '<?php echo h($details['father_name'] ?? ''); ?>', '<?php echo h($details['child_member_id'] ?? ''); ?>', '<?php echo h($details['mother_member_id'] ?? ''); ?>', '<?php echo h($details['father_member_id'] ?? ''); ?>', '<?php echo h($details['mandal_name']); ?>')" class="btn" style="background: #e0e7ff; color: #4338ca; padding: 10px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-left: 10px;">
                                                       <i class="fas fa-id-card"></i> ID Card
                                                   </button>
-                                            <?php endif; ?>
                                         </div>
 
                                         <div style="margin-top: 30px; border-top: 1px dashed #e2e8f0; padding-top: 20px; width: 100%; max-width: 400px; text-align: left;">
@@ -409,11 +403,7 @@ $records = $stmt->fetchAll();
                         <p style="color: #64748b;">Detailed overview of students and form submission status.</p>
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <?php if ($total_pending > 0 && ($status_filter === '' || $status_filter === 'pending')): ?>
-                        <button onclick="bulkApprove()" class="btn" style="background: var(--success); color: white; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);">
-                            <i class="fas fa-check-double"></i> Approve All Pending
-                        </button>
-                        <?php endif; ?>
+
                         <a href="../api/export_pdf.php?mandal_name=<?php echo urlencode($mandal_filter); ?>&standard=<?php echo urlencode($standard_filter); ?>&status=<?php echo urlencode($status_filter); ?>" target="_blank" class="btn" style="background: #ef4444; color: white; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; border-radius: 10px;">
                             <i class="fas fa-file-pdf"></i> Export PDF Report
                         </a>
@@ -736,26 +726,7 @@ $records = $stmt->fetchAll();
             document.getElementById('qrModal').style.display = 'none';
         }
 
-        async function bulkApprove() {
-            if (!confirm('Are you sure you want to approve ALL pending forms matching your current filters?')) return;
-            
-            const formData = new FormData();
-            formData.append('mandal_name', '<?php echo addslashes($mandal_filter); ?>');
-            formData.append('standard', '<?php echo addslashes($standard_filter); ?>');
-            
-            try {
-                const res = await fetch('../api/bulk_approve.php', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (data.success) {
-                    alert('Success: ' + data.message);
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.message);
-                }
-            } catch (e) {
-                alert('Request failed');
-            }
-        }
+
 
         function showCardCoords(e) {
             const card = document.getElementById('printableCard');

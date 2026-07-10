@@ -106,9 +106,6 @@ RewriteRule ^scratch/.*$  - [F,L]
     RewriteRule .* - [F,L]
 </IfModule>
 
-# ── Prevent script execution in uploads (if any) ────────
-<IfModule mod_php.c>
-    <Directory "uploads">
-        php_flag engine off
-    </Directory>
-</IfModule>
+# Prevent script execution in uploads (if any)
+# Note: Directory directive cannot be used in .htaccess
+# Place a separate .htaccess inside the uploads folder instead.
