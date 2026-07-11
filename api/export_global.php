@@ -88,10 +88,10 @@ $headers = [
     "Record ID",
     "Source",
     "Volunteer Name",
-    "Child Name",
+    "Balak Name",
     "Father Name",
     "Mother Name",
-    "Child SMVS ID",
+    "Balak SMVS ID",
     "Mother SMVS ID",
     "Father SMVS ID"
 ];
