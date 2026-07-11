@@ -314,7 +314,7 @@ $total_forms = $pdo->query("SELECT COUNT(*) FROM forms WHERE is_archived = 0")->
                     <table class="data-table" id="liveFeedTable">
                         <thead>
                             <tr>
-                                <th>Student Name</th>
+                                <th>Balak Name</th>
                                 <th>Center Name</th>
                                 <th>Volunteer Name</th>
                                 <th>Std / Class</th>

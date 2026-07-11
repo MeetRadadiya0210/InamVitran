@@ -110,7 +110,7 @@ $allow_volunteer_card_download = $centerQuery->fetchColumn() == '1';
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Student Name</th>
+                            <th>Balak Name</th>
                             <th>Sabha Type</th>
                             <th>Passed Std</th>
                             <th>Mandal Name</th>
