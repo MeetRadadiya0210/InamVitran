@@ -218,10 +218,7 @@ $allow_volunteer_card_download = $centerQuery->fetchColumn() == '1';
         }
 
 <?php
-$patrikaBgUrl = '../assets/Balmandal.webp';
-if (!file_exists(__DIR__ . '/../assets/Balmandal.webp')) {
-    $patrikaBgUrl = '../assets/Balmandal.jpg';
-}
+$patrikaBgUrl = getPatrikaBgUrl($pdo, $_SESSION['center_id'] ?? null, 'Balmandal');
 ?>
         function getPatrikaHTML(d) {
             // Using a standard A4-like vertical ratio e.g., 1000x1414

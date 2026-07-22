@@ -214,10 +214,7 @@ $attendanceToggle = (bool)$settingQuery->fetchColumn();
 
     <!-- Hidden HTML2Canvas Settings -->
     <?php
-    $patrikaBgUrl = '../assets/Balmandal.webp';
-    if (!file_exists(__DIR__ . '/../assets/Balmandal.webp')) {
-        $patrikaBgUrl = '../assets/Balmandal.jpg';
-    }
+    $patrikaBgUrl = getPatrikaBgUrl($pdo, $center_id, 'Balmandal');
     ?>
     <script>
         const CARD_GENERATION_ENABLED = <?php echo $attendanceToggle ? 'true' : 'false'; ?>;
